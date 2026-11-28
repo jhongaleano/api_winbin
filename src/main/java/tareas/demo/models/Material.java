@@ -18,11 +18,5 @@ public class Material {
     @Column(name = "nombre_material")
     private String nombreMaterial;
 
-    @ManyToMany
-    @JoinTable(
-        name = "materialRecursos",
-        joinColumns = @JoinColumn(name = "id_material"),
-        inverseJoinColumns = @JoinColumn(name = "id_recurso")
-    )
-    private List<RecursosMultimedia> recursosMultimedia;
+
 }

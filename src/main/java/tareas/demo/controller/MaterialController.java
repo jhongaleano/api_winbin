@@ -49,9 +49,6 @@ public class MaterialController {
             if(cambios.getNombreMaterial() != null){
                 existente.setNombreMaterial(cambios.getNombreMaterial());
             }
-            if(cambios.getRecursosMultimedia() != null){
-                existente.setRecursosMultimedia(cambios.getRecursosMultimedia());
-            }
             Material actualizado = repositorio.save(existente);
             return ResponseEntity.ok(actualizado);
         }).orElse(ResponseEntity.notFound().build());
