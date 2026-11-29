@@ -10,6 +10,9 @@ import java.util.List;
 public interface CursoRepository extends JpaRepository<Cursos, Integer>{
     List<Cursos> findByOrderByPuntosTotalesDesc(Pageable pageable);
 
+    boolean existsByNombreCursoIgnoreCase(String nombreCurso);
+
+
     @Modifying
     @Query("UPDATE Cursos c SET c.puntosTotales = 0")
     void reiniciarPuntosCursos();

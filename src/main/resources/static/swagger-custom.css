@@ -1,0 +1,507 @@
+/* ============ Paleta Oficial WinBin ============ */
+:root {
+  --wb-primary: #1f7a5c;
+  --wb-primary-hover: #176149;
+  --wb-primary-dark: #0f3d33;
+  --wb-accent: #f4b73f;
+  --wb-accent-soft: rgba(244, 183, 63, 0.16);
+
+  --wb-bg: #f4f8f6;
+  --wb-surface: #ffffff;
+  --wb-surface-alt: #eef5f1;
+  --wb-text: #182621;
+  --wb-muted: #5a6d66;
+  --wb-border: #d7e5de;
+  --wb-code-bg: #eaf3ee;
+  --wb-terminal-bg: #0f1b17;
+  --wb-shadow: 0 4px 16px rgba(15, 61, 51, 0.06);
+  --wb-copy-filter: invert(0.75);
+
+  --m-get: #2b7de9;
+  --m-post: #1f9d6b;
+  --m-put: #e08e24;
+  --m-patch: #835fd1;
+  --m-delete: #df4348;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --wb-primary: #3cc493;
+    --wb-primary-hover: #53d3a5;
+    --wb-primary-dark: #0a241e;
+    --wb-bg: #0b1411;
+    --wb-surface: #13201c;
+    --wb-surface-alt: #182924;
+    --wb-text: #e6f1ec;
+    --wb-muted: #93a8a0;
+    --wb-border: #243b34;
+    --wb-code-bg: #182823;
+    --wb-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+    --wb-copy-filter: none;
+  }
+}
+
+:root[data-theme="dark"] {
+  --wb-primary: #3cc493;
+  --wb-primary-hover: #53d3a5;
+  --wb-primary-dark: #0a241e;
+  --wb-bg: #0b1411;
+  --wb-surface: #13201c;
+  --wb-surface-alt: #182924;
+  --wb-text: #e6f1ec;
+  --wb-muted: #93a8a0;
+  --wb-border: #243b34;
+  --wb-code-bg: #182823;
+  --wb-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+  --wb-copy-filter: none;
+}
+
+/* ============ Base ============ */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--wb-bg);
+  color: var(--wb-text);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wb-main { flex: 1; padding-bottom: 40px; }
+
+.swagger-ui,
+.swagger-ui .opblock-tag,
+.swagger-ui .opblock .opblock-summary-description,
+.swagger-ui .opblock-description-wrapper,
+.swagger-ui .opblock-description-wrapper p,
+.swagger-ui .opblock-description-wrapper li,
+.swagger-ui .opblock-description-wrapper strong,
+.swagger-ui .renderedMarkdown p,
+.swagger-ui .renderedMarkdown li,
+.swagger-ui .renderedMarkdown strong,
+.swagger-ui .info li,
+.swagger-ui .info p,
+.swagger-ui table thead tr td,
+.swagger-ui table thead tr th,
+.swagger-ui .parameter__name,
+.swagger-ui .response-col_description,
+.swagger-ui .response-col_description__inner p,
+.swagger-ui .response-col_links,
+.swagger-ui label,
+.swagger-ui .response-col_status,
+.swagger-ui .tab li,
+.swagger-ui .dialog-ux .modal-ux-header h3,
+.swagger-ui .dialog-ux .modal-ux-content p,
+.swagger-ui .dialog-ux .modal-ux-content h4 {
+  font-family: "Inter", system-ui, sans-serif;
+  color: var(--wb-text) !important;
+}
+
+.swagger-ui .wrapper { max-width: 1180px; padding: 0 24px; }
+
+/* ============ Cabecera WinBin ============ */
+.wb-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: linear-gradient(135deg, #0d362d 0%, #1f7a5c 100%);
+  border-bottom: 3px solid var(--wb-accent);
+  box-shadow: 0 4px 18px rgba(13, 54, 45, 0.22);
+}
+
+.wb-header__inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.wb-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.wb-header__logo {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 4px;
+  object-fit: contain;
+  box-shadow: 0 0 0 2px var(--wb-accent), 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.wb-header__title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wb-header__title {
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.wb-badge {
+  background: var(--wb-accent);
+  color: #0f3d33;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+
+.wb-header__subtitle {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.84rem;
+  margin-top: 2px;
+}
+
+.wb-header__links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wb-header__links a,
+.wb-theme-btn {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+  font-family: "Inter", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.wb-header__links a:hover,
+.wb-theme-btn:hover {
+  background: var(--wb-accent);
+  color: #0f3d33;
+  border-color: var(--wb-accent);
+  transform: translateY(-1px);
+}
+
+/* ============ Bloque de Información ============ */
+.swagger-ui .info { margin: 28px 0 22px; }
+.swagger-ui .info .title {
+  color: var(--wb-primary);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.swagger-ui .info .title small {
+  background: var(--wb-primary);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+.swagger-ui .info .title small.version-stamp { background: var(--wb-accent); }
+.swagger-ui .info .title small.version-stamp pre { color: #0f3d33; font-weight: 700; }
+
+.swagger-ui .info .description,
+.swagger-ui .info .main {
+  background: var(--wb-surface);
+  border: 1px solid var(--wb-border);
+  border-top: 4px solid var(--wb-primary);
+  border-radius: 14px;
+  padding: 14px 28px 22px;
+  box-shadow: var(--wb-shadow);
+}
+
+.swagger-ui .info h1,
+.swagger-ui .info h2,
+.swagger-ui .info h3 { color: var(--wb-primary); }
+.swagger-ui .info a { color: var(--wb-primary); font-weight: 500; }
+
+.swagger-ui .info code,
+.swagger-ui .markdown code,
+.swagger-ui .renderedMarkdown code {
+  background: var(--wb-code-bg);
+  color: var(--wb-primary);
+  border: 1px solid var(--wb-border);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.84em;
+}
+
+.swagger-ui .markdown table,
+.swagger-ui .renderedMarkdown table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--wb-border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 14px 0;
+}
+
+.swagger-ui .markdown th,
+.swagger-ui .renderedMarkdown th {
+  background: var(--wb-surface-alt);
+  color: var(--wb-primary);
+  text-align: left;
+  padding: 10px 14px;
+  font-weight: 700;
+}
+
+.swagger-ui .markdown td,
+.swagger-ui .renderedMarkdown td {
+  padding: 9px 14px;
+  border-top: 1px solid var(--wb-border);
+}
+
+.swagger-ui .markdown blockquote,
+.swagger-ui .renderedMarkdown blockquote {
+  border-left: 4px solid var(--wb-accent);
+  background: var(--wb-surface-alt);
+  margin: 14px 0;
+  padding: 10px 16px;
+  border-radius: 0 10px 10px 0;
+}
+
+/* ============ Barra de Servidores y Authorize ============ */
+.swagger-ui .scheme-container {
+  background: var(--wb-surface);
+  border: 1px solid var(--wb-border);
+  border-radius: 14px;
+  box-shadow: var(--wb-shadow);
+  padding: 16px 22px;
+  margin: 0 0 22px;
+}
+
+.swagger-ui select,
+.swagger-ui input[type="text"],
+.swagger-ui input[type="password"],
+.swagger-ui textarea {
+  background: var(--wb-surface);
+  color: var(--wb-text);
+  border: 1px solid var(--wb-border);
+  border-radius: 8px;
+}
+
+.swagger-ui .btn.authorize {
+  color: var(--wb-primary);
+  background: transparent;
+  border: 2px solid var(--wb-primary);
+  border-radius: 999px;
+  font-weight: 700;
+  padding: 6px 20px;
+  transition: all 0.16s ease;
+}
+.swagger-ui .btn.authorize svg { fill: var(--wb-primary); }
+.swagger-ui .btn.authorize:hover {
+  background: var(--wb-primary);
+  color: #ffffff;
+}
+.swagger-ui .btn.authorize:hover svg { fill: #ffffff; }
+
+/* ============ Buscador ============ */
+.swagger-ui .filter-container { margin: 0 0 18px; }
+.swagger-ui .filter .operation-filter-input {
+  background: var(--wb-surface);
+  color: var(--wb-text);
+  border: 2px solid var(--wb-border);
+  border-radius: 999px;
+  padding: 11px 20px;
+  font-size: 0.92rem;
+  box-shadow: var(--wb-shadow);
+  transition: border-color 0.16s, box-shadow 0.16s;
+}
+.swagger-ui .filter .operation-filter-input:focus {
+  border-color: var(--wb-primary);
+  box-shadow: 0 0 0 3px var(--wb-accent-soft);
+  outline: none;
+}
+
+/* ============ Grupos (Tags) ============ */
+.swagger-ui .opblock-tag {
+  background: var(--wb-surface);
+  border: 1px solid var(--wb-border);
+  border-left: 5px solid var(--wb-accent);
+  border-radius: 12px;
+  padding: 14px 20px;
+  margin: 16px 0 10px;
+  font-weight: 700;
+  color: var(--wb-primary);
+  box-shadow: var(--wb-shadow);
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+.swagger-ui .opblock-tag:hover {
+  background: var(--wb-surface-alt);
+  transform: translateX(3px);
+}
+.swagger-ui .opblock-tag small { color: var(--wb-muted); font-weight: 500; }
+.swagger-ui .opblock-tag svg { fill: var(--wb-primary); }
+
+/* ============ Endpoints ============ */
+.swagger-ui .opblock {
+  border-radius: 12px;
+  border-width: 1px;
+  margin: 0 0 10px;
+  box-shadow: var(--wb-shadow);
+  background: var(--wb-surface);
+  overflow: hidden;
+}
+.swagger-ui .opblock .opblock-summary { border: 0; padding: 9px 14px; }
+.swagger-ui .opblock .opblock-summary-method {
+  border-radius: 7px;
+  min-width: 76px;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+.swagger-ui .opblock .opblock-summary-path,
+.swagger-ui .opblock .opblock-summary-path__deprecated {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--wb-text);
+}
+.swagger-ui .opblock .opblock-summary-description {
+  color: var(--wb-muted);
+  font-size: 0.88rem;
+}
+
+.swagger-ui .opblock .opblock-section-header {
+  background: var(--wb-surface-alt) !important;
+  box-shadow: none !important;
+  border-top: 1px solid var(--wb-border);
+  border-bottom: 1px solid var(--wb-border);
+}
+.swagger-ui .opblock .opblock-section-header h4,
+.swagger-ui .opblock .opblock-section-header label {
+  color: var(--wb-text) !important;
+  font-weight: 700;
+}
+
+.swagger-ui .opblock.opblock-get    { border-color: var(--m-get);    background: color-mix(in srgb, var(--m-get) 6%, var(--wb-surface)); }
+.swagger-ui .opblock.opblock-post   { border-color: var(--m-post);   background: color-mix(in srgb, var(--m-post) 6%, var(--wb-surface)); }
+.swagger-ui .opblock.opblock-put    { border-color: var(--m-put);    background: color-mix(in srgb, var(--m-put) 6%, var(--wb-surface)); }
+.swagger-ui .opblock.opblock-patch  { border-color: var(--m-patch);  background: color-mix(in srgb, var(--m-patch) 6%, var(--wb-surface)); }
+.swagger-ui .opblock.opblock-delete { border-color: var(--m-delete); background: color-mix(in srgb, var(--m-delete) 6%, var(--wb-surface)); }
+
+.swagger-ui .opblock.opblock-get .opblock-summary-method    { background: var(--m-get); }
+.swagger-ui .opblock.opblock-post .opblock-summary-method   { background: var(--m-post); }
+.swagger-ui .opblock.opblock-put .opblock-summary-method    { background: var(--m-put); }
+.swagger-ui .opblock.opblock-patch .opblock-summary-method  { background: var(--m-patch); }
+.swagger-ui .opblock.opblock-delete .opblock-summary-method { background: var(--m-delete); }
+
+/* ============ Botones, Consolas JSON y Modales ============ */
+.swagger-ui .btn { border-radius: 8px; font-weight: 600; transition: all 0.15s; }
+.swagger-ui .btn.execute {
+  background: var(--wb-primary);
+  border-color: var(--wb-primary);
+  color: #ffffff;
+}
+.swagger-ui .btn.execute:hover { background: var(--wb-primary-hover); }
+.swagger-ui .btn.try-out__btn {
+  border-color: var(--wb-primary);
+  color: var(--wb-primary);
+}
+.swagger-ui .btn.try-out__btn:hover {
+  background: var(--wb-primary);
+  color: #ffffff;
+}
+
+.swagger-ui .microlight,
+.swagger-ui pre.example {
+  background: var(--wb-terminal-bg) !important;
+  color: #e6f4ee !important;
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 0.84rem;
+  border-radius: 10px;
+  padding: 14px 16px;
+  border: 1px solid #243b34;
+}
+
+.swagger-ui table tbody tr td {
+  border-bottom: 1px solid var(--wb-border);
+  color: var(--wb-text);
+}
+.swagger-ui .parameter__type {
+  color: var(--wb-primary);
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* Modal Authorize */
+.swagger-ui .dialog-ux .modal-ux {
+  background: var(--wb-surface);
+  border: 1px solid var(--wb-border);
+  border-top: 4px solid var(--wb-accent);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+.swagger-ui .dialog-ux .modal-ux-header { border-bottom: 1px solid var(--wb-border); }
+
+/* ============ Footer ============ */
+.wb-footer {
+  border-top: 1px solid var(--wb-border);
+  background: var(--wb-surface);
+  color: var(--wb-muted);
+  font-size: 0.82rem;
+}
+.wb-footer__inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ============ Iconos de candado, flecha y copiar ruta ============ */
+.swagger-ui .opblock .authorization__btn {
+  opacity: 1 !important;
+  padding: 4px 8px;
+}
+
+/* Candado abierto (sin token cargado aún) -> Dorado WinBin */
+.swagger-ui .opblock .authorization__btn.unlocked svg,
+.swagger-ui .opblock .authorization__btn.unlocked svg path,
+.swagger-ui .opblock .authorization__btn svg,
+.swagger-ui .opblock .authorization__btn svg path {
+  fill: #d99b1e !important;
+}
+
+/* Candado cerrado (ya autenticado con token en Authorize) -> Verde WinBin */
+.swagger-ui .opblock .authorization__btn.locked svg,
+.swagger-ui .opblock .authorization__btn.locked svg path {
+  fill: var(--wb-primary) !important;
+}
+
+/* Flecha desplegable del endpoint */
+.swagger-ui .opblock-summary-control svg,
+.swagger-ui .opblock-summary-control svg path,
+.swagger-ui .expand-operation svg,
+.swagger-ui .expand-operation svg path {
+  fill: var(--wb-text) !important;
+}
+
+/* Botón de copiar ruta al portapapeles */
+.swagger-ui .copy-to-clipboard {
+  background: var(--wb-surface-alt) !important;
+  border: 1px solid var(--wb-border) !important;
+  border-radius: 6px;
+}
+.swagger-ui .copy-to-clipboard button {
+  background-color: transparent !important;
+  filter: var(--wb-copy-filter);
+}

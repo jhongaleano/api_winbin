@@ -6,5 +6,6 @@ import tareas.demo.models.Material;
 
 
 public interface MaterialRepository  extends JpaRepository<Material, Integer>{
-    
+    boolean existsByNombreMaterialIgnoreCase(String nombreMaterial);
+
 }
