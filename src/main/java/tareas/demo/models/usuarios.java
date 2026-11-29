@@ -11,9 +11,11 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.ToString;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 import tareas.demo.config.AuditoriaListener;
+import com.fasterxml.jackson.annotation.JsonProperty;
 @Entity
 @EntityListeners(AuditoriaListener.class)
 @Data
@@ -37,6 +39,8 @@ public class usuarios {
     @JoinColumn(name = "id_curso", nullable = false)
     private Cursos curso;
 
+    @ToString.Exclude
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(name = "contrasenna",nullable = false)
     private String contrasenna;
 

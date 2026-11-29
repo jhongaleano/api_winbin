@@ -2,9 +2,11 @@ package tareas.demo.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,14 +16,13 @@ import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import tareas.demo.config.OpenApiConstants;
 import tareas.demo.dto.AuthResponse;
 import tareas.demo.payload.LoginRequest;
 import tareas.demo.security.JwtService;
 
 @RestController
 @RequestMapping("/api/auth")
-@Tag(name = "Autenticación", description = "Login y obtención de token JWT")
+@Tag(name = "Autenticación", description = "Inicio de sesión y generación de tokens JWT")
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
@@ -35,20 +36,32 @@ public class AuthController {
     @Operation(
             summary = "Iniciar sesión",
             description = """
-                    Valida credenciales y devuelve un JWT válido por 24 horas.
+            **Acceso:** público, no requiere token.
 
-                    **Público** — no requiere token previo.
-
-                    **Producción:** POST https://api-winbin.onrender.com/api/auth/login
-
-                    Después del login, usa **Authorize** en Swagger UI con: `Bearer <token>`
-                    """
+            Valida el `documento` y `contrasenna` del usuario y devuelve un token `JWT` válido por **1 hora**.
+            Después del login, pulsa **Authorize** en Swagger UI y pega **solo el token** (sin el prefijo `Bearer`).
+            """
+    )
+    @SecurityRequirements
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            content = @Content(
+                    schema = @Schema(implementation = LoginRequest.class),
+                    examples = @ExampleObject(value = """
+                    {
+                      "documento": "1234567890",
+                      "contrasenna": "MiClave123"
+                    }
+                    """)
+            )
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Login exitoso",
+            @ApiResponse(responseCode = "200", description = "Inicio de sesión exitoso",
                     content = @Content(schema = @Schema(implementation = AuthResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Documento o contraseña faltantes"),
-            @ApiResponse(responseCode = "401", description = "Credenciales incorrectas o cuenta desactivada")
+            @ApiResponse(responseCode = "400", description = "Documento o contraseña faltantes",
+                    content = @Content(examples = @ExampleObject(value = "El documento y la contraseña son obligatorios"))),
+            @ApiResponse(responseCode = "401", description = "Credenciales incorrectas o cuenta desactivada",
+                    content = @Content(examples = @ExampleObject(value = "Credenciales incorrectas: documento o contraseña inválidos.")))
     })
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {

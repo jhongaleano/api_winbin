@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WinBin API · Documentación Oficial</title>
+    <link rel="icon" href="/logo-winbin.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="/swagger-ui/swagger-ui.css">
+    <link rel="stylesheet" href="/swagger-custom.css">
+</head>
+<body>
+<header class="wb-header">
+    <div class="wb-header__inner">
+        <div class="wb-header__brand">
+            <img src="/logo.png" alt="WinBin" class="wb-header__logo">
+            <div>
+                <div class="wb-header__title-row">
+                    <span class="wb-header__title">WinBin API</span>
+                    <span class="wb-badge">REST · JWT</span>
+                </div>
+                <div class="wb-header__subtitle">Plataforma de reciclaje gamificado con visión artificial</div>
+            </div>
+        </div>
+
+        <nav class="wb-header__links">
+            <a href="/v3/api-docs" target="_blank">OpenAPI JSON</a>
+            <a href="/v3/api-docs.yaml" target="_blank">YAML</a>
+            <a href="/api" target="_blank">Índice</a>
+            <button id="wb-theme-toggle" class="wb-theme-btn" type="button" title="Cambiar tema">
+                ◐ Tema
+            </button>
+        </nav>
+    </div>
+</header>
+
+<main class="wb-main">
+    <div id="swagger-ui"></div>
+</main>
+
+<footer class="wb-footer">
+    <div class="wb-footer__inner">
+        <span><strong>WinBin</strong> · Arquitectura Distribuida &amp; IoT</span>
+        <span>Spring Boot · FastAPI · Flutter · MySQL</span>
+    </div>
+</footer>
+
+<script src="/swagger-ui/swagger-ui-bundle.js"></script>
+<script src="/swagger-ui/swagger-ui-standalone-preset.js"></script>
+<script>
+    // Persistencia manual de tema claro/oscuro
+    const root = document.documentElement;
+    const savedTheme = localStorage.getItem("wb-docs-theme");
+    if (savedTheme) {
+        root.setAttribute("data-theme", savedTheme);
+    }
+
+    document.getElementById("wb-theme-toggle").addEventListener("click", () => {
+        const isDark = root.getAttribute("data-theme") === "dark" ||
+            (!root.hasAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        const next = isDark ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        localStorage.setItem("wb-docs-theme", next);
+    });
+
+    window.onload = () => {
+        SwaggerUIBundle({
+            url: "/v3/api-docs",
+            dom_id: "#swagger-ui",
+            presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+            layout: "BaseLayout",
+            deepLinking: true,
+            filter: true,
+            docExpansion: "none",
+            tagsSorter: "alpha",
+            operationsSorter: "method",
+            displayRequestDuration: true,
+            persistAuthorization: true,
+            defaultModelsExpandDepth: -1
+        });
+    };
+</script>
+</body>
+</html>

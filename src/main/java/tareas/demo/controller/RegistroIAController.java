@@ -4,6 +4,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +31,8 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/registroia")
-@Tag(name = "Registro IA", description = "Resultados de clasificación del servicio de inteligencia artificial")
+@Tag(name = "Registro IA",
+        description = "Resultados de clasificación de materiales generados por la IA")
 public class RegistroIAController {
 
     private final RegistroIaRepository repositorio;
@@ -54,22 +60,44 @@ public class RegistroIAController {
 
     @Operation(
             summary = "Listar registros de IA (paginado)",
-            description = "Solo ADMIN. Parámetros: `?page=0&size=20&sort=idIa,desc`",
-            security = @SecurityRequirement(name = OpenApiConstants.BEARER_AUTH)
+            description = """
+            **Acceso:** `ADMIN`.
+
+            Devuelve los registros de clasificación en páginas. Parámetros opcionales:
+            `page` (desde 0), `size` (por defecto 20) y `sort` (ej. `idIa,desc`).
+            """
     )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Página de registros de IA"),
+            @ApiResponse(responseCode = "401", description = "Token ausente o expirado", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Rol sin permiso", content = @Content)
+    })
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public Page<RegistroIa> listar(@PageableDefault(size = Integer.MAX_VALUE) Pageable pageable) {
+    public Page<RegistroIa> listar(@PageableDefault(size = 20) Pageable pageable) {
         return repositorio.findAll(pageable);
     }
 
-    @Operation(summary = "Guardar resultado de la IA", description = """
-            Recibe el resultado de clasificación desde **Python**, Flutter o cualquier cliente autenticado.
+    @Operation(
+            summary = "Guardar resultado de la IA",
+            description = """
+            **Acceso:** cualquier usuario autenticado (incluye el servicio de IA en Python).
+
+            Registra la clasificación de una foto dentro de una ronda de reciclaje.
 
             **Campos obligatorios:** `idSession`, `idMaterial`, `idCategoria`.
+            Opcionales: `confianza` (0 a 1) y la URL de la imagen.
 
-            **Ejemplo body:**
-            ```json
+            Usa el **mismo** `idSession` (obtenido en `POST /api/DetalleSession`) para todas
+            las fotos de una misma ronda.
+
+            Tras guardar, se envía el material al Arduino. Si ese envío falla, el registro
+            **igual se guarda** y la respuesta es 200.
+            """
+    )
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            content = @Content(examples = @ExampleObject(value = """
             {
               "idSession": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
               "idMaterial": 1,
@@ -77,14 +105,20 @@ public class RegistroIAController {
               "confianza": 0.95,
               "utlImagen": "https://storage.ejemplo.com/foto.jpg"
             }
-            ```
-
-            Reutiliza el **mismo** `idSession` para múltiples capturas en una ronda.
-            Requiere JWT (cualquier rol autenticado).
-            """, security = @SecurityRequirement(name = OpenApiConstants.BEARER_AUTH))
+            """)))
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Resultado guardado; devuelve el registro creado"),
+            @ApiResponse(responseCode = "400", description = "Faltan `idSession`, `idMaterial` o `idCategoria`",
+                    content = @Content(examples = @ExampleObject(value = "Faltan IDs requeridos"))),
+            @ApiResponse(responseCode = "401", description = "Token ausente o expirado", content = @Content),
+            @ApiResponse(responseCode = "500", description = "La sesión, el material o la categoría no existen (error interno)",
+                    content = @Content)
+    })
     @PostMapping("/guardar-resultado")
     public ResponseEntity<?> guardarDesdePython(@RequestBody RegistroIa nuevoRegistro) {
-        if (nuevoRegistro.getIdSession() == null || nuevoRegistro.getIdMaterial() == null) {
+        if (nuevoRegistro.getIdSession() == null
+                || nuevoRegistro.getIdMaterial() == null
+                || nuevoRegistro.getIdCategoria() == null) {
             return ResponseEntity.badRequest().body("Faltan IDs requeridos");
         }
         DetalleSession sesion = sessionRepository.findById(nuevoRegistro.getIdSession())
@@ -107,13 +141,22 @@ public class RegistroIAController {
         try {
             arduinoService.enviarMaterial(nuevoRegistro.getIdMaterial());
         } catch (Exception e) {
-            System.err.println("Error enviando al Arduino: \" + e.getMessage()");
+            System.err.println("Error enviando al Arduino: " + e.getMessage());
         }
 
         return ResponseEntity.ok(guardado);
     }
 
-    @Operation(summary = "Eliminar registro de IA", description = "Solo ADMIN + JWT.", security = @SecurityRequirement(name = OpenApiConstants.BEARER_AUTH))
+    @Operation(
+            summary = "Eliminar registro de IA",
+            description = "**Acceso:** `ADMIN`.\n\nElimina definitivamente el registro. La respuesta no tiene cuerpo."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Registro eliminado", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token ausente o expirado", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Rol sin permiso", content = @Content),
+            @ApiResponse(responseCode = "404", description = "El registro no existe", content = @Content)
+    })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(
             @Parameter(description = "ID del registro IA") @PathVariable Long id) {
@@ -124,9 +167,31 @@ public class RegistroIAController {
         return ResponseEntity.ok().build();
     }
 
-    @Operation(summary = "Actualizar registro de IA", description = "Solo ADMIN + JWT.", security = @SecurityRequirement(name = OpenApiConstants.BEARER_AUTH))
+    @Operation(
+            summary = "Actualizar registro de IA",
+            description = """
+            **Acceso:** `ADMIN`.
+
+            Corrige el resultado de una clasificación (por ejemplo, material o categoría
+            asignados por error). Si el registro no existe, o el cambio no se puede aplicar,
+            responde 404.
+            """
+    )
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            content = @Content(examples = @ExampleObject(value = """
+            { "idMaterial": 3, "idCategoria": 1, "confianza": 0.88 }
+            """)))
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Registro actualizado"),
+            @ApiResponse(responseCode = "401", description = "Token ausente o expirado", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Rol sin permiso", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Registro no encontrado", content = @Content)
+    })
     @PatchMapping("/{id}")
-    public ResponseEntity<?> actualizar(@PathVariable Long id, @RequestBody RegistroIa cambios) {
+    public ResponseEntity<?> actualizar(
+            @Parameter(description = "ID del registro de IA", example = "42")
+            @PathVariable Long id, @RequestBody RegistroIa cambios
+    ) {
         try {
             RegistroIa actualizado = registroIaService.actualizarResultadoIA(id, cambios);
             return ResponseEntity.ok(actualizado);
