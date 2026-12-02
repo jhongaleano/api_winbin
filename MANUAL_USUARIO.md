@@ -138,8 +138,8 @@ App de escritorio/web pensada para docentes y administradores. Tras iniciar sesi
 ```mermaid
 flowchart TD
     Login["Inicio de sesión\n(documento + contraseña ADMIN)"] --> Panel["Panel principal"]
-    panel --> Auditoria["🕡 Auditoria"]
-    panel --> panelControl["✒️ Panel Control"]
+    Panel --> Auditoria["🕡 Auditoria"]
+    Panel --> panelControl["✒️ Panel Control"]
     Panel --> Puntos["⭐ Gestión de Puntos"]
     Panel --> Reglas["📏 Configuración de Reglas"]
     Panel --> Periodos["📅 Periodos"]
