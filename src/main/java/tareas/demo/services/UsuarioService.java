@@ -34,8 +34,16 @@ public class UsuarioService {
 
     public usuarios guardarUsuario(UsuarioRegistroDTO registroDTO) {
 
-        if(usuarioRepository.findByDocumento(registroDTO.getDocumento()).isPresent()){
-            throw new RuntimeException("El usuario con documento " + registroDTO.getDocumento() + " ya existe");
+        // @SQLRestriction oculta inactivos: hay que buscar también ahí para no chocar con la PK
+        var existente = usuarioRepository.findByDocumentoIncluyendoInactivos(registroDTO.getDocumento());
+        if (existente.isPresent()) {
+            usuarios usuario = existente.get();
+            if (Boolean.TRUE.equals(usuario.getActivo())) {
+                throw new RuntimeException("El usuario con documento " + registroDTO.getDocumento() + " ya existe");
+            }
+            throw new RuntimeException(
+                    "El documento " + registroDTO.getDocumento()
+                            + " pertenece a un usuario desactivado. Usa PUT /api/usuarios/{documento}/reactivar");
         }
 
         Cursos cursoEncontrado = cursoRepository.findById(registroDTO.getId_curso())
