@@ -23,7 +23,7 @@ técnico vea [`MANUAL_INSTALACION.md`](./MANUAL_INSTALACION.md); para la referen
 |---|---|---|---|
 | `api_winbin` | Spring Boot (Java) + MySQL | API central: autenticación, usuarios, puntos, ranking, periodos, auditoría, puente con Arduino | Todos los clientes (apps y servicio de IA) |
 | `frontend_winbin_maquina` | Flutter (`front_winbin`) | App instalada en la tablet/pantalla de la **máquina de reciclaje**. Login/registro de estudiantes, cámara de escaneo, ranking en vivo | Estudiantes, frente a la máquina física |
-| `WinBin` (Flutter `winbin`) | Flutter | **Panel administrativo**: gestión de puntos, reglas, periodos, ranking y usuarios | Docentes / administradores del colegio |
+| `WinBin` (Flutter `winbin`) | Flutter | **Panel administrativo**: gestión de puntos, reglas, periodos, ranking y usuarios, etc | Docentes / administradores del colegio |
 | *(externo)* `api-python` | Python | Servicio de IA que clasifica la foto del residuo y reporta el resultado a `api_winbin` | Automático, invocado por la máquina |
 | *(hardware)* Arduino | Firmware | Abre la compuerta/recipiente correspondiente al material clasificado | Automático, controlado por la API |
 
@@ -69,7 +69,7 @@ sequenceDiagram
 
     Est->>Maq: Inicia sesión (documento + contraseña)
     Maq->>API: POST /api/auth/login
-    API-->>Maq: Token JWT (24h)
+    API-->>Maq: Token JWT (1h)
 
     Est->>Maq: Deposita residuo y toma foto
     Maq->>API: POST /api/DetalleSession (crea sesión UUID)
@@ -112,7 +112,7 @@ Muestra el título de bienvenida, el ranking en vivo (mejor estudiante y mejor c
 1. Toca **INGRESAR**.
 2. Ingresa **documento** y **contraseña**.
 3. La app llama a `POST /api/auth/login`; si las credenciales son correctas recibe un token JWT
-   válido por 24 horas y pasa a la pantalla de escaneo.
+   válido por 1 hora y pasa a la pantalla de escaneo.
 4. Errores comunes: cuenta desactivada (habla con un administrador) o credenciales incorrectas.
 
 ### 4.4 Escaneo y clasificación del residuo
@@ -138,11 +138,15 @@ App de escritorio/web pensada para docentes y administradores. Tras iniciar sesi
 ```mermaid
 flowchart TD
     Login["Inicio de sesión\n(documento + contraseña ADMIN)"] --> Panel["Panel principal"]
+    panel --> Auditoria["🕡 Auditoria"]
+    panel --> panelControl["✒️ Panel Control"]
     Panel --> Puntos["⭐ Gestión de Puntos"]
     Panel --> Reglas["📏 Configuración de Reglas"]
     Panel --> Periodos["📅 Periodos"]
     Panel --> Ranking["📊 Ranking"]
     Panel --> Usuarios["👥 Gestión de Usuarios"]
+    Panel --> Usuarios["👨🏼‍🏫 Gestión de Cursos"]
+    Panel --> Usuarios["👨🏾‍💻 Gestión de Sessiones"]
     Panel --> Logout["🚪 Cerrar sesión"]
 ```
 
