@@ -8,15 +8,12 @@ import io.swagger.v3.oas.models.info.License;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-public class OpenApiConfig {
-
-    @Value("${server.url:" + OpenApiConstants.PRODUCTION_URL + "}")
-    private String serverUrl;
+public class OpenApiConfig{
+    
 
     @Bean
     public OpenAPI winBinOpenAPI() {
@@ -29,17 +26,14 @@ public class OpenApiConfig {
                         .description(DESCRIPTION)
                         .contact(new Contact()
                                 .name("Equipo WinBin")
-                                .url(OpenApiConstants.PRODUCTION_URL + "/api")
-                                .email("padillacristhian2007@gnail.com"))
+                                .url("https://winbin-api.duckdns.org/api")
+                                .email("padillacristhian2007@gmail.com"))
                         .license(new License()
                                 .name("Apache 2.0")
                                 .url("https://www.apache.org/licenses/LICENSE-2.0")))
                 .addServersItem(new Server()
-                        .url(serverUrl)
-                        .description("Producción"))
-                .addServersItem(new Server()
-                        .url(OpenApiConstants.LOCAL_URL)
-                        .description("Desarrollo local"))
+                        .url("/")
+                        .description("Servidor actual"))
                 .addSecurityItem(new SecurityRequirement().addList(schemeName))
                 .components(new Components()
                         .addSecuritySchemes(schemeName, new SecurityScheme()
